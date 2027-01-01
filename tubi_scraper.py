@@ -23,6 +23,7 @@ Flow:
      endpoints with `Authorization: Bearer <at>` and collect the linear
      channels (type "l") -- each already carries its .m3u8 and schedule.
 4. Build tubi_playlist.m3u + tubi_epg.xml (flat XML for IPTVBoss).
+   Every channel is placed in the single group "Fast Tubi".
 
 Outputs (same names as before, so the workflow's commit step is unchanged):
   tubi_playlist.m3u
@@ -39,6 +40,9 @@ from playwright.sync_api import sync_playwright
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
+
+# Every channel is written with this group-title (replaces Tubi's categories).
+GROUP_TITLE = "Fast Tubi"
 
 # EPG URL advertised inside the M3U. Point this at YOUR repo's raw path.
 STATUS_EVERY_H = 6        # how often the workflow runs (status page uses it to judge "late")
@@ -251,7 +255,7 @@ def build_m3u(channels):
     for ch in sorted(channels, key=lambda c: c["title"].lower()):
         lines.append(
             f'#EXTINF:-1 tvg-id="{ch["id"]}" tvg-name="{esc(ch["title"])}" '
-            f'tvg-logo="{ch["logo"]}" group-title="{esc(ch["group"])}",{esc(ch["title"])}'
+            f'tvg-logo="{ch["logo"]}" group-title="{esc(GROUP_TITLE)}",{esc(ch["title"])}'
         )
         lines.append(ch["stream"])
     return "\n".join(lines) + "\n"
@@ -301,7 +305,7 @@ def write_status(channels, prog_count):
     except ImportError:
         print("status_page.py missing - status page skipped"); return
     rows = [{"id": str(ch["id"]), "name": ch["title"], "logo": ch.get("logo") or "",
-             "group": ch.get("group") or "", "status": "free", "detail": ""}
+             "group": GROUP_TITLE, "status": "free", "detail": ""}
             for ch in channels if ch.get("stream")]
     iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     health = {"repo": "BuddyChewChew/Tubi", "every_h": STATUS_EVERY_H,
@@ -358,3 +362,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+ 
