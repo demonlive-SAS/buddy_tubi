@@ -42,7 +42,7 @@ from playwright.sync_api import sync_playwright
 # ---------------------------------------------------------------------------
 
 # Every channel is written with this group-title (replaces Tubi's categories).
-GROUP_TITLE = "Fast Tubi"
+GROUP_TITLE = "Fast Roku/Tubi"
 
 # EPG URL advertised inside the M3U. Point this at YOUR repo's raw path.
 STATUS_EVERY_H = 6        # how often the workflow runs (status page uses it to judge "late")
